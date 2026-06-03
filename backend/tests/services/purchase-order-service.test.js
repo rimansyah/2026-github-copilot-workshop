@@ -533,9 +533,3 @@ describe('purchase-order-service list functions', () => {
     expect(result.openLines[0].qtyOpenForGr).toBe(6);
   });
 });
-
-describe('pre-push hook validation sample', () => {
-  test('intentional failing test for pre-push verification', () => {
-    expect(1).toBe(2);
-  });
-});
