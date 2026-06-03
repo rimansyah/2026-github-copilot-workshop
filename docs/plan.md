@@ -14,8 +14,10 @@ Out of scope: production hardening, SSO, advanced approval matrix, reporting, no
 Workshop implementation strategy:
 1. Core schema migration + sample seed are pre-provided in repository and bootstrapped via Docker init for participants.
 2. Home/Dashboard + PR module (list/create/detail + PR APIs) are prebuilt and working.
-3. Participant backlog focus is PO module only (PO list/create/detail + PO APIs + PO validations).
-4. GR module is not implemented during workshop and is left for further exploration.
+3. Participant backlog focus is PO and GR modules:
+  - PO list/create/detail + PO APIs + PO validations
+  - GR list/create/detail + GR APIs + GR validations
+4. Workshop delivery order: complete PO first, then GR, then integrated verification.
 5. Bookmark feature is post-backlog and practiced via GitHub Issue-driven development.
 6. DB bootstrap is prepared for Windows/macOS/Linux hosts by using POSIX `sh` init script + LF normalization for `.sh` and `.sql` files.
 
@@ -145,11 +147,12 @@ Workshop status: prebuilt in baseline.
 Workshop status: participant implementation backlog (primary focus).
 
 ### Goods Receipt
+- `GET /api/goods-receipts`
 - `POST /api/goods-receipts`
 - `POST /api/goods-receipts/:id/post`
 - `GET /api/goods-receipts/:id`
 
-Workshop status: out of implementation scope (further exploration).
+Workshop status: participant implementation backlog (after PO scope).
 
 ---
 
@@ -365,31 +368,33 @@ erDiagram
 - Implement allocation validation (allocated qty <= PR remaining qty)
 - Keep handlers thin and move rules to PO service
 
-### Hour 3 — PO Backlog: UI Pages
-- Build PO list/create/detail pages on top of baseline navigation
-- Connect pages to PO APIs
-- Validate create-from-approved-PR-line flow
+### Hour 3 — GR Backlog: API + Data Rules
+- Implement GR list/create/post/detail endpoints
+- Enforce receipt validation (received qty <= PO open qty)
+- Keep handlers thin and move rules to GR service
 
-### Hour 4 — PO-focused Testing + GitHub Review
-- Add Jest tests focused on PO rules and status transitions
-- Add Playwright flow for PO pages integrated with baseline PR data
+### Hour 4 — UI Backlog: PO + GR Pages
+- Build PO and GR list/create/detail pages on top of baseline navigation
+- Connect PO and GR pages to API contracts
+- Validate PR -> PO -> GR navigation and detail flow
+
+### Hour 5 — Testing + Review + Optional Extension
+- Add focused Jest tests for PO and GR rules and status transitions
+- Add Playwright flow for PO and GR happy/negative scenarios
 - Open PR and use Copilot review + code quality checks
-
-### Hour 5 — Optional Extension + Exploration
 - Implement Bookmark feature from GitHub Issue (optional, post-backlog)
-- Demo completed PO backlog
-- GR module left as self-paced exploration using this plan
+- Demo completed PO + GR backlog
 
 ---
 
 ## 7) Testing Strategy
-- Jest for service-level and route validation tests
-- Playwright for PO-focused end-to-end journey on top of baseline PR
+- Jest for PO and GR service-level and route validation tests
+- Playwright for PR -> PO -> GR end-to-end journey on top of baseline data
 
 Suggested minimum:
 1. Jest: reject over-allocation
-2. Jest: reject invalid PO status transition
-3. Playwright: PR baseline data -> PO create -> PO submit -> PO detail assertions
+2. Jest: reject GR over-receipt and invalid GR status transition
+3. Playwright: PR baseline data -> PO create -> PO submit -> GR create -> GR post -> detail assertions
 
 ---
 
@@ -434,6 +439,30 @@ VITE_API_BASE_URL=http://localhost:3000
 - App runs locally with Docker PostgreSQL + Fastify + Vue
 - Baseline Home/Dashboard + PR pages/APIs run without modification
 - PO backlog is implemented (PO list/create/detail + required PO endpoints)
-- PO quantity validations are enforced
-- Jest and Playwright each run at least one PO-focused meaningful test
+- GR backlog is implemented (GR list/create/detail + required GR endpoints)
+- PO and GR quantity validations are enforced
+- Jest and Playwright each run at least one PO-focused and one GR-focused meaningful test
 - Bookmark feature is captured as a GitHub Issue (or implemented if time allows)
+
+---
+
+## 11) Implementation Checklist
+Use this concise checklist before submitting work or a PR.
+
+- Implementation Quality
+  - Keep business rules in services and route handlers thin.
+  - Validate all boundary inputs and return clear 400 or 422 responses.
+  - Use transactional quantity updates to avoid partial writes.
+  - Avoid hardcoded secrets and environment-specific constants.
+
+- Testing
+  - Add Jest coverage for PO and GR happy path and key rejection rules.
+  - Add integration checks for API success, edge cases, and status transitions.
+  - Add Playwright happy and negative flows for PO and GR.
+  - Keep selectors stable (roles, labels, test IDs) and data deterministic.
+
+- Documentation Discipline
+  - Keep endpoint lists and payload examples aligned with implementation.
+  - Document business rules and status transitions in concise language.
+  - Record changed test files and local run commands in PR verification notes.
+  - Keep scope wording consistent across plan, instructions, and runbook.

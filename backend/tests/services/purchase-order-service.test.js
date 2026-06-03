@@ -534,8 +534,8 @@ describe('purchase-order-service list functions', () => {
   });
 });
 
-describe('pre-push hook validation sample', () => {
-  test('intentional failing test for pre-push verification', () => {
-    expect(1).toBe(2);
-  });
-});
+// describe('pre-push hook validation sample', () => {
+//   test('intentional failing test for pre-push verification', () => {
+//     expect(1).toBe(2);
+//   });
+// });

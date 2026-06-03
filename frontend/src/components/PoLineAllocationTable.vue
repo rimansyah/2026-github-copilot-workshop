@@ -41,9 +41,10 @@
             <td>{{ line.uom }}</td>
             <td>{{ line.requestedQty }}</td>
             <td>{{ line.allocatedQty }}</td>
-            <td>{{ line.remainingQty }}</td>
+            <td data-testid="remaining-qty">{{ line.remainingQty }}</td>
             <td>
               <input
+                data-testid="order-qty"
                 v-model.number="line.orderQty"
                 type="number"
                 min="0"

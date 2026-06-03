@@ -9,6 +9,7 @@
       <div class="btn-group">
         <RouterLink to="/requisitions/new" class="btn btn-outline">+ New PR</RouterLink>
         <RouterLink to="/purchase-orders/new" class="btn btn-outline">+ New PO</RouterLink>
+        <RouterLink to="/goods-receipts/new" class="btn btn-outline">+ New GR</RouterLink>
       </div>
     </div>
 

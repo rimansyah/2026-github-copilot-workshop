@@ -11,7 +11,7 @@
     </div>
 
     <p v-if="successMessage" class="success">{{ successMessage }}</p>
-    <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+    <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
 
     <form @submit.prevent="handleSubmit">
       <PoHeaderForm :header="form.header" />

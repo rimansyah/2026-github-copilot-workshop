@@ -15,8 +15,10 @@ Reference plan: `docs/plan.md`.
 
 ## Scope Constraints (Strict)
 - Baseline provided in repo: database schema + Home/Dashboard + PR module (list/create/detail + required PR APIs).
-- Participant implementation scope: PO module only (PO list/create/detail + PO APIs + PO validations).
-- GR module is out of implementation scope during the workshop and treated as further exploration.
+- Participant implementation scope: PO and GR modules.
+	- PO list/create/detail + PO APIs + PO validations.
+	- GR list/create/detail + GR APIs + GR validations.
+- Workshop delivery order: implement PO first, then GR, then integrated verification.
 - Keep business scope minimal and teachable.
 - Avoid enterprise-only features (SSO, workflow engine, reporting, notifications, advanced compliance).
 - Prefer clarity and small modules over abstraction-heavy architecture.
@@ -32,13 +34,22 @@ Reference plan: `docs/plan.md`.
 
 ## API Requirements
 - Maintain compatibility with endpoints listed in `docs/plan.md`.
-- For participant backlog, prioritize PO endpoints:
+- For participant backlog, implement PO endpoints:
 	- `POST /api/purchase-orders`
 	- `POST /api/purchase-orders/:id/submit`
 	- `GET /api/purchase-orders/:id`
 	- `GET /api/purchase-orders/:id/open-lines`
+- For participant backlog, implement GR endpoints:
+	- `GET /api/goods-receipts`
+	- `POST /api/goods-receipts`
+	- `POST /api/goods-receipts/:id/post`
+	- `GET /api/goods-receipts/:id`
 - Enforce PO rule: allocation qty <= PR line remaining qty.
-- GR endpoints/rules can be left untouched during workshop implementation.
+- Enforce GR rule: received qty <= PO line open qty.
+- Preserve workshop status transitions only:
+	- PR: `DRAFT -> SUBMITTED -> APPROVED`
+	- PO: `DRAFT -> SUBMITTED`
+	- GR: `DRAFT -> POSTED`
 
 ## Code Style Guidance
 - Keep files short and readable for workshop participants.
@@ -47,9 +58,12 @@ Reference plan: `docs/plan.md`.
 - Favor service functions for business rules and thin route handlers.
 
 ## Testing Expectations
-- Add focused Jest tests for PO business validations (especially over-allocation and status transition).
-- Add Playwright coverage focused on PO pages/flow integrated with existing baseline PR data.
-- Do not over-invest in test framework complexity.
+- Add focused Jest tests for PO and GR business validations:
+	- PO over-allocation and status transition.
+	- GR over-receipt and status transition.
+- Add Playwright coverage for PO and GR flows integrated with existing baseline PR data.
+- Include at least one happy path and one negative path per module.
+- Keep tests deterministic and do not over-invest in framework complexity.
 
 ## User Interface Guidelines
 - Follow the existing UI patterns established in the baseline for consistency.
@@ -65,23 +79,22 @@ When there is a trade-off between production robustness and workshop clarity, ch
 ## Implementation Checklist
 Use this concise checklist before submitting work or a PR.
 
-- **Implementation Quality:** Keep code readable, maintainable and correct.
-	- Use explicit, descriptive names and small functions (prefer <50 lines).
-	- Keep business logic in services; route handlers should be thin.
-	- Validate inputs at boundaries and return clear errors for clients.
-	- Avoid hardcoded secrets or config; use env vars and the provided Docker setup.
-	- Prefer immutable patterns and avoid hidden side effects in services.
+- **Implementation Quality:** Keep code readable, maintainable, and correct.
+	- Use explicit & descriptive naming, small functions, and thin route handlers.
+	- Keep business rules centralized in services.
+	- Validate boundary inputs and return clear 400 or 422 client errors.
+	- Use transaction-safe quantity updates for PO and GR flows.
+	- Avoid hardcoded secrets; use env vars and provided Docker setup.
 
 - **Testing:** Ensure behavior is verified and deterministic.
-	- Add focused Jest unit tests for business rules (especially allocation and status transitions).
-	- Add integration tests for API endpoints covering happy and edge cases.
-	- Add Playwright E2E tests for the PO user flows (create → submit → rejection/acceptance cases).
-	- Keep tests fast and deterministic; mock external dependencies where appropriate.
-	- Add or update `package.json` test scripts so CI can run: `npm test` / `npm run test:e2e`.
+	- Add focused Jest tests for PO and GR critical rules and transitions.
+	- Add integration checks for API happy and edge cases.
+	- Add Playwright E2E happy and negative flows for PO and GR.
+	- Keep tests fast and deterministic with stable selectors and data.
+	- Ensure CI scripts run unit and E2E checks.
 
-- **Documentation Discipline:** Make the change discoverable and easy to run.
-	- Document API endpoints and important validation rules (request/response examples).
-	- Add or update a short README for the `PO` module with run/seed steps and important notes.
-	- Explain any DB schema changes in `docs/plan.md` or migration comments.
-	- Reference added tests in the PR description and list how to run them locally.
-	- Keep changelog or PR body concise and factual (what changed, why, how to verify).
+- **Documentation Discipline:** Make changes discoverable and easy to run.
+	- Keep endpoint docs and validation rules aligned with shipped behavior.
+	- Include request/response examples for newly implemented endpoints.
+	- Reference changed test files and local verification commands in PR notes.
+	- Keep scope and checklist wording consistent with `docs/plan.md` and `docs/runbook.md`.

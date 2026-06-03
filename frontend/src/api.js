@@ -66,4 +66,15 @@ export const api = {
     }),
   getPurchaseOrder: (id) => apiFetch(`/api/purchase-orders/${id}`),
   getPurchaseOrderOpenLines: (id) => apiFetch(`/api/purchase-orders/${id}/open-lines`),
+  listGoodsReceipts: () => apiFetch('/api/goods-receipts'),
+  createGoodsReceipt: (payload) =>
+    apiFetch('/api/goods-receipts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  postGoodsReceipt: (id) =>
+    apiFetch(`/api/goods-receipts/${id}/post`, {
+      method: 'POST',
+    }),
+  getGoodsReceipt: (id) => apiFetch(`/api/goods-receipts/${id}`),
 };
